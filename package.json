@@ -1,0 +1,15 @@
+{
+  "name": "idaddy-demo",
+  "version": "1.0.0",
+  "description": "童锐网络开放平台 API Demo - 浏览、播放和下载儿童教育音频资源",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}
