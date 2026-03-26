@@ -2,129 +2,163 @@ const express = require('express');
 const http = require('http');
 const https = require('https');
 const path = require('path');
-const fs = require('fs');
+const { Pool } = require('pg');
 
 const app = express();
 const PORT = process.env.PORT || 3456;
-const DATA_FILE = path.join(__dirname, 'data', 'reviews.json');
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// ============ Review Data Storage ============
+// ============ PostgreSQL ============
 
-function ensureDataDir() {
-  const dir = path.dirname(DATA_FILE);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-}
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false,
+});
 
-function readReviews() {
-  ensureDataDir();
-  if (!fs.existsSync(DATA_FILE)) return {};
-  try {
-    return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-  } catch (e) {
-    return {};
-  }
-}
-
-function writeReviews(data) {
-  ensureDataDir();
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf8');
+async function initDB() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS reviews (
+      work_id TEXT PRIMARY KEY,
+      work_name TEXT NOT NULL DEFAULT '',
+      work_data JSONB NOT NULL DEFAULT '{}',
+      audios JSONB NOT NULL DEFAULT '[]',
+      status TEXT NOT NULL DEFAULT '待审核',
+      note TEXT NOT NULL DEFAULT '',
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  console.log('数据库表已就绪');
 }
 
 // ============ Review API ============
 
-app.get('/api/reviews', (req, res) => {
-  res.json(readReviews());
+app.get('/api/reviews', async (req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM reviews ORDER BY updated_at DESC');
+    const result = {};
+    for (const row of rows) {
+      result[row.work_id] = {
+        workId: row.work_id,
+        workName: row.work_name,
+        workData: row.work_data,
+        audios: row.audios,
+        status: row.status,
+        note: row.note,
+        updatedAt: row.updated_at,
+      };
+    }
+    res.json(result);
+  } catch (e) {
+    console.error('查询审核数据失败:', e.message);
+    res.json({});
+  }
 });
 
-app.post('/api/review', (req, res) => {
+app.post('/api/review', async (req, res) => {
   const { workId, status, note, workData, audios } = req.body;
   if (!workId) return res.status(400).json({ error: 'workId required' });
 
-  const reviews = readReviews();
-  reviews[workId] = {
-    workId,
-    workName: (workData && workData.name) || '',
-    workData: workData || {},
-    audios: audios || [],
-    status: status || '待审核',
-    note: note || '',
-    updatedAt: new Date().toISOString(),
-  };
-  writeReviews(reviews);
-  res.json({ success: true });
+  try {
+    await pool.query(`
+      INSERT INTO reviews (work_id, work_name, work_data, audios, status, note, updated_at)
+      VALUES ($1, $2, $3, $4, $5, $6, NOW())
+      ON CONFLICT (work_id) DO UPDATE SET
+        work_name = EXCLUDED.work_name,
+        work_data = EXCLUDED.work_data,
+        audios = EXCLUDED.audios,
+        status = EXCLUDED.status,
+        note = EXCLUDED.note,
+        updated_at = NOW()
+    `, [
+      workId,
+      (workData && workData.name) || '',
+      JSON.stringify(workData || {}),
+      JSON.stringify(audios || []),
+      status || '待审核',
+      note || '',
+    ]);
+    res.json({ success: true });
+  } catch (e) {
+    console.error('保存审核数据失败:', e.message);
+    res.status(500).json({ error: e.message });
+  }
 });
 
-app.get('/api/export', (req, res) => {
+app.get('/api/export', async (req, res) => {
   const XLSX = require('xlsx');
 
-  const reviews = readReviews();
-  const workRows = [];
-  const audioRows = [];
+  try {
+    const { rows } = await pool.query('SELECT * FROM reviews ORDER BY updated_at DESC');
+    const workRows = [];
+    const audioRows = [];
 
-  for (const r of Object.values(reviews)) {
-    const w = r.workData || {};
-    const audios = r.audios || [];
+    for (const row of rows) {
+      const w = row.work_data || {};
+      const audios = row.audios || [];
 
-    workRows.push({
-      '作品ID': r.workId,
-      '作品名称': r.workName,
-      '演播': w.performer || '',
-      '作者': w.author || '',
-      '简介': w.description || w.intro || '',
-      '适龄范围': (w.age_from != null && w.age_to != null) ? `${w.age_from}-${w.age_to}岁` : '',
-      '标签': w.tags || '',
-      '分类': Array.isArray(w.cats) ? w.cats.map(c => c.name).join(', ') : '',
-      '审核状态': r.status,
-      '备注': r.note,
-      '审核时间': r.updatedAt ? new Date(r.updatedAt).toLocaleString('zh-CN') : '',
-      '声音数量': audios.length,
-    });
-
-    for (const a of audios) {
-      audioRows.push({
-        '作品ID': r.workId,
-        '作品名称': r.workName,
-        '审核状态': r.status,
-        '声音ID': a.id || '',
-        '声音名称': a.name || '',
-        '声音类型': a.type === 0 ? '内容' : a.type === 1 ? '花絮' : a.type === 2 ? '预告片' : String(a.type ?? ''),
-        '时长(秒)': a.duration || '',
-        '文件大小(字节)': a.file_size || '',
-        '状态': a.status === 0 ? '正常' : a.status === 4 ? '停用' : String(a.status ?? ''),
+      workRows.push({
+        '作品ID': row.work_id,
+        '作品名称': row.work_name,
+        '演播': w.performer || '',
+        '作者': w.author || '',
+        '简介': w.description || w.intro || '',
+        '适龄范围': (w.age_from != null && w.age_to != null) ? `${w.age_from}-${w.age_to}岁` : '',
+        '标签': w.tags || '',
+        '分类': Array.isArray(w.cats) ? w.cats.map(c => c.name).join(', ') : '',
+        '审核状态': row.status,
+        '备注': row.note,
+        '审核时间': row.updated_at ? new Date(row.updated_at).toLocaleString('zh-CN') : '',
+        '声音数量': audios.length,
       });
+
+      for (const a of audios) {
+        audioRows.push({
+          '作品ID': row.work_id,
+          '作品名称': row.work_name,
+          '审核状态': row.status,
+          '声音ID': a.id || '',
+          '声音名称': a.name || '',
+          '声音类型': a.type === 0 ? '内容' : a.type === 1 ? '花絮' : a.type === 2 ? '预告片' : String(a.type ?? ''),
+          '时长(秒)': a.duration || '',
+          '文件大小(字节)': a.file_size || '',
+          '状态': a.status === 0 ? '正常' : a.status === 4 ? '停用' : String(a.status ?? ''),
+        });
+      }
     }
+
+    if (workRows.length === 0) {
+      workRows.push({ '作品ID': '', '作品名称': '暂无审核数据' });
+    }
+
+    const ws1 = XLSX.utils.json_to_sheet(workRows);
+    ws1['!cols'] = [
+      { wch: 20 }, { wch: 30 }, { wch: 15 }, { wch: 15 },
+      { wch: 50 }, { wch: 12 }, { wch: 30 }, { wch: 20 },
+      { wch: 10 }, { wch: 30 }, { wch: 22 }, { wch: 10 },
+    ];
+
+    const ws2 = XLSX.utils.json_to_sheet(audioRows.length ? audioRows : [{ '作品ID': '', '声音ID': '暂无数据' }]);
+    ws2['!cols'] = [
+      { wch: 20 }, { wch: 30 }, { wch: 10 }, { wch: 22 },
+      { wch: 30 }, { wch: 10 }, { wch: 10 }, { wch: 15 }, { wch: 8 },
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws1, '作品审核');
+    XLSX.utils.book_append_sheet(wb, ws2, '声音明细');
+
+    const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+    const dateStr = new Date().toISOString().slice(0, 10);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="review-export-${dateStr}.xlsx"`);
+    res.send(Buffer.from(buf));
+  } catch (e) {
+    console.error('导出失败:', e.message);
+    res.status(500).json({ error: e.message });
   }
-
-  if (workRows.length === 0) {
-    workRows.push({ '作品ID': '', '作品名称': '暂无审核数据' });
-  }
-
-  const ws1 = XLSX.utils.json_to_sheet(workRows);
-  ws1['!cols'] = [
-    { wch: 20 }, { wch: 30 }, { wch: 15 }, { wch: 15 },
-    { wch: 50 }, { wch: 12 }, { wch: 30 }, { wch: 20 },
-    { wch: 10 }, { wch: 30 }, { wch: 22 }, { wch: 10 },
-  ];
-
-  const ws2 = XLSX.utils.json_to_sheet(audioRows.length ? audioRows : [{ '作品ID': '', '声音ID': '暂无数据' }]);
-  ws2['!cols'] = [
-    { wch: 20 }, { wch: 30 }, { wch: 10 }, { wch: 22 },
-    { wch: 30 }, { wch: 10 }, { wch: 10 }, { wch: 15 }, { wch: 8 },
-  ];
-
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws1, '作品审核');
-  XLSX.utils.book_append_sheet(wb, ws2, '声音明细');
-
-  const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
-  const dateStr = new Date().toISOString().slice(0, 10);
-  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  res.setHeader('Content-Disposition', `attachment; filename="review-export-${dateStr}.xlsx"`);
-  res.send(Buffer.from(buf));
 });
 
 // ============ API Proxy ============
@@ -224,6 +258,18 @@ app.get('/download/cdn/*', (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`iDaddy Demo 服务器已启动: http://localhost:${PORT}`);
-});
+// ============ Start ============
+
+initDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`iDaddy Demo 服务器已启动: http://localhost:${PORT}`);
+    });
+  })
+  .catch((e) => {
+    console.error('数据库初始化失败:', e.message);
+    console.log('将以无数据库模式启动（审核数据不会持久化）');
+    app.listen(PORT, () => {
+      console.log(`iDaddy Demo 服务器已启动(无DB): http://localhost:${PORT}`);
+    });
+  });
