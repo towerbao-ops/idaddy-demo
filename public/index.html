@@ -442,6 +442,173 @@ body {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* Status Badge */
+.badge-wrapper { position: relative; }
+.status-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-block;
+}
+.status-badge.keep { background: #E8F5E9; color: #2E7D32; }
+.status-badge.reject { background: #FFEBEE; color: #C62828; }
+.status-badge.hold { background: #FFF3E0; color: #E65100; }
+.status-badge.unreviewed { background: #F5F5F5; color: #9E9E9E; }
+.work-card .status-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+
+/* Review Panel */
+.review-panel {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 16px 0;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--primary);
+}
+.review-panel-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--primary);
+}
+.review-status-btns { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.review-btn {
+  padding: 8px 20px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: white;
+  transition: all 0.2s;
+}
+.review-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.review-btn.keep-btn { color: #2E7D32; border-color: #C8E6C9; }
+.review-btn.keep-btn:hover, .review-btn.keep-btn.active { background: #E8F5E9; border-color: #2E7D32; }
+.review-btn.reject-btn { color: #C62828; border-color: #FFCDD2; }
+.review-btn.reject-btn:hover, .review-btn.reject-btn.active { background: #FFEBEE; border-color: #C62828; }
+.review-btn.hold-btn { color: #E65100; border-color: #FFE0B2; }
+.review-btn.hold-btn:hover, .review-btn.hold-btn.active { background: #FFF3E0; border-color: #E65100; }
+.review-note {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.review-note:focus { border-color: var(--primary); }
+.review-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.review-save-btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.review-save-btn:hover { background: var(--primary-light); }
+.review-hint { font-size: 12px; color: var(--text-secondary); }
+
+/* Review Filters */
+.review-filters {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.review-filters button {
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.review-filters button:hover { border-color: var(--primary); color: var(--primary); }
+.review-filters button.active { background: var(--primary); color: white; border-color: var(--primary); }
+.export-link {
+  margin-left: auto;
+  padding: 6px 16px;
+  background: #43A047;
+  color: white;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.export-link:hover { background: #2E7D32; }
+
+/* Review List */
+.review-list { display: flex; flex-direction: column; gap: 8px; }
+.review-item {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.review-item:hover { background: #F5F3FF; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.review-item img {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.review-item-info { flex: 1; overflow: hidden; }
+.review-item-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.review-item-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.review-item-note { font-size: 12px; color: var(--text-secondary); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: italic; }
+.review-stats {
+  display: flex;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.review-stat {
+  text-align: center;
+  flex: 1;
+  min-width: 80px;
+}
+.review-stat .stat-num { font-size: 28px; font-weight: 700; }
+.review-stat .stat-num.c-keep { color: #2E7D32; }
+.review-stat .stat-num.c-reject { color: #C62828; }
+.review-stat .stat-num.c-hold { color: #E65100; }
+.review-stat .stat-num.c-unreviewed { color: #9E9E9E; }
+.review-stat .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
 /* Responsive */
 @media (max-width: 768px) {
   .header { flex-wrap: wrap; padding: 12px 16px; gap: 8px; }
@@ -453,6 +620,9 @@ body {
   .player-bar { padding: 0 12px; gap: 10px; }
   .player-info { width: 120px; }
   .player-volume { display: none; }
+  .review-status-btns { flex-direction: column; }
+  .review-filters { justify-content: center; }
+  .export-link { margin-left: 0; }
 }
 </style>
 </head>
@@ -467,6 +637,8 @@ body {
   <div class="header-actions">
     <button id="btnHome" class="active" onclick="goHome()">首页</button>
     <button id="btnHot" onclick="loadHotWorks()">热门推荐</button>
+    <button id="btnReview" onclick="showReviewManager()">审核管理</button>
+    <button onclick="location.href='/api/export'" style="background:rgba(67,160,71,0.6)">导出Excel</button>
   </div>
 </div>
 
@@ -521,6 +693,9 @@ let deviceToken = '';
 let currentPlaylist = [];
 let currentPlayIndex = -1;
 let currentWorkIcon = '';
+let reviewCache = {};
+let currentWorkDataForReview = null;
+let currentReviewStatus = '待审核';
 
 const audioEl = document.getElementById('audioEl');
 
@@ -647,6 +822,30 @@ function escHtml(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
+function getStatusClass(status) {
+  const map = { '保留': 'keep', '剔除': 'reject', '待定': 'hold', '待审核': 'unreviewed' };
+  return map[status] || 'unreviewed';
+}
+
+function getReviewStatus(workId) {
+  return (reviewCache[workId] && reviewCache[workId].status) || '待审核';
+}
+
+function renderWorkCard(w) {
+  const status = getReviewStatus(w.id);
+  const badgeClass = getStatusClass(status);
+  return `<div class="work-card" onclick="loadWorkDetail('${escHtml(w.id)}')">
+    <div class="badge-wrapper">
+      <img src="${fixImgUrl(w.icon)}" alt="${escHtml(w.name)}" loading="lazy" onerror="this.style.background='#6C63FF'" />
+      <span class="status-badge ${badgeClass}">${status}</span>
+    </div>
+    <div class="work-info">
+      <div class="work-name">${escHtml(w.name)}</div>
+      <div class="work-intro">${escHtml(w.intro || w.performer || '')}</div>
+    </div>
+  </div>`;
+}
+
 // ============ BREADCRUMB ============
 
 function renderBreadcrumb() {
@@ -713,15 +912,7 @@ async function loadWorksByCat(catId, catName, offset = 0) {
     html += '<div class="empty">暂无作品</div>';
   } else {
     html += '<div class="work-grid">';
-    for (const w of works) {
-      html += `<div class="work-card" onclick="loadWorkDetail('${escHtml(w.id)}')">
-        <img src="${fixImgUrl(w.icon)}" alt="${escHtml(w.name)}" loading="lazy" onerror="this.style.background='#6C63FF'" />
-        <div class="work-info">
-          <div class="work-name">${escHtml(w.name)}</div>
-          <div class="work-intro">${escHtml(w.intro || w.performer || '')}</div>
-        </div>
-      </div>`;
-    }
+    for (const w of works) html += renderWorkCard(w);
     html += '</div>';
     html += renderPagination(offset, works.length, PAGE_SIZE, (o) => `loadWorksByCat(${catId}, '${escHtml(catName)}', ${o})`);
   }
@@ -756,15 +947,7 @@ async function loadHotWorks(offset = 0) {
     html += '<div class="empty">暂无热门作品</div>';
   } else {
     html += '<div class="work-grid">';
-    for (const w of works) {
-      html += `<div class="work-card" onclick="loadWorkDetail('${escHtml(w.id)}')">
-        <img src="${fixImgUrl(w.icon)}" alt="${escHtml(w.name)}" loading="lazy" />
-        <div class="work-info">
-          <div class="work-name">${escHtml(w.name)}</div>
-          <div class="work-intro">${escHtml(w.intro || '')}</div>
-        </div>
-      </div>`;
-    }
+    for (const w of works) html += renderWorkCard(w);
     html += '</div>';
     html += renderPagination(offset, works.length, PAGE_SIZE, (o) => `loadHotWorks(${o})`);
   }
@@ -814,6 +997,25 @@ async function loadWorkDetail(workId) {
       </div>
       ${w.description ? '<div class="desc">' + escHtml(w.description) + '</div>' : ''}
       ${audios.length ? '<button class="play-all-btn" onclick="playAllFromWork()">&#9654; 播放全部 (' + audios.length + '首)</button>' : ''}
+    </div>
+  </div>`;
+
+  currentWorkDataForReview = w;
+  const existingReview = reviewCache[w.id];
+  currentReviewStatus = existingReview ? existingReview.status : '待审核';
+  const existingNote = existingReview ? (existingReview.note || '') : '';
+
+  html += `<div class="review-panel">
+    <div class="review-panel-title">运营审核</div>
+    <div class="review-status-btns">
+      <button class="review-btn keep-btn ${currentReviewStatus === '保留' ? 'active' : ''}" onclick="setReviewStatus(this, '保留')">保留</button>
+      <button class="review-btn reject-btn ${currentReviewStatus === '剔除' ? 'active' : ''}" onclick="setReviewStatus(this, '剔除')">剔除</button>
+      <button class="review-btn hold-btn ${currentReviewStatus === '待定' ? 'active' : ''}" onclick="setReviewStatus(this, '待定')">待定</button>
+    </div>
+    <textarea class="review-note" id="reviewNote" placeholder="填写备注（可选）...">${escHtml(existingNote)}</textarea>
+    <div class="review-actions">
+      <button class="review-save-btn" onclick="saveCurrentReview()">保存审核结果</button>
+      <span class="review-hint">${existingReview && existingReview.updatedAt ? '上次审核: ' + new Date(existingReview.updatedAt).toLocaleString('zh-CN') : '尚未审核'}</span>
     </div>
   </div>`;
 
@@ -889,15 +1091,7 @@ async function searchWorks(keyword, offset = 0) {
     html += '<div class="empty">未找到相关作品，换个关键词试试？</div>';
   } else {
     html += '<div class="work-grid">';
-    for (const w of works) {
-      html += `<div class="work-card" onclick="loadWorkDetail('${escHtml(w.id)}')">
-        <img src="${fixImgUrl(w.icon)}" alt="${escHtml(w.name)}" loading="lazy" />
-        <div class="work-info">
-          <div class="work-name">${escHtml(w.name)}</div>
-          <div class="work-intro">${escHtml(w.intro || '')}</div>
-        </div>
-      </div>`;
-    }
+    for (const w of works) html += renderWorkCard(w);
     html += '</div>';
     html += renderPagination(offset, works.length, PAGE_SIZE, (o) => `searchWorks('${keyword.replace(/'/g,"\\'")}', ${o})`, total);
   }
@@ -1055,6 +1249,118 @@ async function downloadAudio(idx) {
   document.body.removeChild(a);
 }
 
+// ============ REVIEW ============
+
+function setReviewStatus(el, status) {
+  currentReviewStatus = status;
+  document.querySelectorAll('.review-btn').forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+}
+
+async function saveCurrentReview() {
+  if (!currentWorkDataForReview) {
+    showToast('请先打开一个作品');
+    return;
+  }
+  const note = document.getElementById('reviewNote').value.trim();
+  const workData = Object.assign({}, currentWorkDataForReview);
+  const audios = workData.audios || [];
+  delete workData.audios;
+
+  try {
+    const res = await fetch('/api/review', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        workId: currentWorkDataForReview.id,
+        status: currentReviewStatus,
+        note: note,
+        workData: workData,
+        audios: audios,
+      }),
+    });
+    const result = await res.json();
+    if (result.success) {
+      reviewCache[currentWorkDataForReview.id] = {
+        workId: currentWorkDataForReview.id,
+        workName: currentWorkDataForReview.name,
+        workData: workData,
+        audios: audios,
+        status: currentReviewStatus,
+        note: note,
+        updatedAt: new Date().toISOString(),
+      };
+      showToast('审核结果已保存: ' + currentReviewStatus);
+    } else {
+      showToast('保存失败');
+    }
+  } catch (e) {
+    showToast('保存失败: ' + e.message);
+  }
+}
+
+async function loadAllReviews() {
+  try {
+    const res = await fetch('/api/reviews');
+    reviewCache = await res.json();
+  } catch (e) {
+    console.warn('加载审核数据失败:', e);
+    reviewCache = {};
+  }
+}
+
+function showReviewManager(filterStatus) {
+  navStack = [{ id: 'review', name: '审核管理', type: 'review' }];
+  document.getElementById('btnHome').classList.remove('active');
+  document.getElementById('btnHot').classList.remove('active');
+  document.getElementById('btnReview').classList.add('active');
+
+  const allReviews = Object.values(reviewCache);
+  const filtered = filterStatus ? allReviews.filter(r => r.status === filterStatus) : allReviews;
+
+  const counts = { '保留': 0, '剔除': 0, '待定': 0 };
+  allReviews.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
+
+  let html = renderBreadcrumb();
+  html += '<div class="section-title">审核管理</div>';
+
+  html += '<div class="review-stats">';
+  html += `<div class="review-stat"><div class="stat-num">${allReviews.length}</div><div class="stat-label">已审核总数</div></div>`;
+  html += `<div class="review-stat"><div class="stat-num c-keep">${counts['保留']}</div><div class="stat-label">保留</div></div>`;
+  html += `<div class="review-stat"><div class="stat-num c-reject">${counts['剔除']}</div><div class="stat-label">剔除</div></div>`;
+  html += `<div class="review-stat"><div class="stat-num c-hold">${counts['待定']}</div><div class="stat-label">待定</div></div>`;
+  html += '</div>';
+
+  html += '<div class="review-filters">';
+  html += `<button class="${!filterStatus ? 'active' : ''}" onclick="showReviewManager()">全部 (${allReviews.length})</button>`;
+  html += `<button class="${filterStatus === '保留' ? 'active' : ''}" onclick="showReviewManager('保留')">保留 (${counts['保留']})</button>`;
+  html += `<button class="${filterStatus === '剔除' ? 'active' : ''}" onclick="showReviewManager('剔除')">剔除 (${counts['剔除']})</button>`;
+  html += `<button class="${filterStatus === '待定' ? 'active' : ''}" onclick="showReviewManager('待定')">待定 (${counts['待定']})</button>`;
+  html += `<a href="/api/export" class="export-link">导出Excel</a>`;
+  html += '</div>';
+
+  if (filtered.length === 0) {
+    html += '<div class="empty">暂无审核记录' + (filterStatus ? '（' + filterStatus + '）' : '') + '</div>';
+  } else {
+    html += '<div class="review-list">';
+    for (const r of filtered) {
+      const w = r.workData || {};
+      html += `<div class="review-item" onclick="loadWorkDetail('${escHtml(r.workId)}')">
+        <img src="${fixImgUrl(w.icon)}" alt="${escHtml(r.workName)}" onerror="this.style.background='#6C63FF'" />
+        <div class="review-item-info">
+          <div class="review-item-name">${escHtml(r.workName)}</div>
+          <div class="review-item-meta">${escHtml(w.performer || '')}${w.age_from != null ? ' | ' + w.age_from + '-' + w.age_to + '岁' : ''}${(r.audios || []).length ? ' | ' + (r.audios || []).length + '首声音' : ''}</div>
+          ${r.note ? '<div class="review-item-note">备注: ' + escHtml(r.note) + '</div>' : ''}
+        </div>
+        <span class="status-badge ${getStatusClass(r.status)}">${escHtml(r.status)}</span>
+      </div>`;
+    }
+    html += '</div>';
+  }
+
+  renderMain(html);
+}
+
 // ============ INIT ============
 
 async function init() {
@@ -1063,6 +1369,7 @@ async function init() {
   } catch (e) {
     console.warn('Token refresh failed:', e);
   }
+  await loadAllReviews();
   loadCategories();
 }
 
